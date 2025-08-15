@@ -1,0 +1,279 @@
+{% extends "base.html" %}
+
+{% block title %}إدارة المخزون - LedgerPro{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Page header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800">
+                <i class="fas fa-boxes me-2"></i>
+                إدارة المخزون
+            </h1>
+            <p class="text-muted">إدارة المنتجات والمخزون</p>
+        </div>
+        <div>
+            <a href="{{ url_for('new_product') }}" class="btn btn-primary">
+                <i class="fas fa-plus me-2"></i>
+                إضافة منتج
+            </a>
+        </div>
+    </div>
+
+    <!-- Filters and Search -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">البحث</label>
+                    <input type="text" class="form-control" name="search" placeholder="اسم أو كود المنتج...">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">التصنيف</label>
+                    <select class="form-select" name="category">
+                        <option value="">الكل</option>
+                        <option value="electronics">إلكترونيات</option>
+                        <option value="clothing">ملابس</option>
+                        <option value="food">طعام</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">حالة المخزون</label>
+                    <select class="form-select" name="stock_status">
+                        <option value="">الكل</option>
+                        <option value="in_stock">متوفر</option>
+                        <option value="low_stock">منخفض</option>
+                        <option value="out_of_stock">نفذ</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">&nbsp;</label>
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-search me-2"></i>
+                            بحث
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Inventory Table -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="card-title mb-0">
+                <i class="fas fa-list me-2"></i>
+                المنتجات
+            </h5>
+        </div>
+        <div class="card-body">
+            {% if products %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>الصورة</th>
+                                <th>اسم المنتج</th>
+                                <th>الكود</th>
+                                <th>التصنيف</th>
+                                <th>سعر الشراء</th>
+                                <th>سعر البيع</th>
+                                <th>المخزون</th>
+                                <th>الحالة</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for product in products %}
+                            <tr>
+                                <td>
+                                    {% if product.image_path %}
+                                        <img src="{{ product.image_path }}" alt="{{ product.name }}" 
+                                             class="rounded" style="width: 50px; height: 50px; object-fit: cover;">
+                                    {% else %}
+                                        <div class="bg-light rounded d-flex align-items-center justify-content-center" 
+                                             style="width: 50px; height: 50px;">
+                                            <i class="fas fa-image text-muted"></i>
+                                        </div>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div>
+                                        <strong>{{ product.name }}</strong>
+                                        {% if product.description %}
+                                            <br><small class="text-muted">{{ product.description[:50] }}...</small>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-secondary">{{ product.code }}</span>
+                                </td>
+                                <td>
+                                    {% if product.category %}
+                                        <span class="badge bg-info">{{ product.category.name }}</span>
+                                    {% else %}
+                                        <span class="text-muted">غير محدد</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="text-success">{{ "{:,.2f}".format(product.purchase_price) }} ريال</span>
+                                </td>
+                                <td>
+                                    <span class="text-primary">{{ "{:,.2f}".format(product.selling_price) }} ريال</span>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <span class="me-2">{{ product.quantity }}</span>
+                                        {% if product.quantity <= product.min_quantity %}
+                                            <span class="badge bg-danger">منخفض</span>
+                                        {% elif product.quantity == 0 %}
+                                            <span class="badge bg-warning">نفذ</span>
+                                        {% else %}
+                                            <span class="badge bg-success">متوفر</span>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                                <td>
+                                    {% if product.quantity <= product.min_quantity %}
+                                        <span class="badge bg-danger">
+                                            <i class="fas fa-exclamation-triangle me-1"></i>
+                                            منخفض
+                                        </span>
+                                    {% elif product.quantity == 0 %}
+                                        <span class="badge bg-warning">
+                                            <i class="fas fa-times me-1"></i>
+                                            نفذ
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-success">
+                                            <i class="fas fa-check me-1"></i>
+                                            متوفر
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <a href="#" class="btn btn-sm btn-outline-primary" title="عرض">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a href="#" class="btn btn-sm btn-outline-info" title="تعديل">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <a href="#" class="btn btn-sm btn-outline-success" title="تحديث المخزون">
+                                            <i class="fas fa-plus"></i>
+                                        </a>
+                                        <button type="button" class="btn btn-sm btn-outline-danger" title="حذف">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                <nav aria-label="Page navigation" class="mt-4">
+                    <ul class="pagination justify-content-center">
+                        <li class="page-item disabled">
+                            <a class="page-link" href="#" tabindex="-1">السابق</a>
+                        </li>
+                        <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                        <li class="page-item"><a class="page-link" href="#">2</a></li>
+                        <li class="page-item"><a class="page-link" href="#">3</a></li>
+                        <li class="page-item">
+                            <a class="page-link" href="#">التالي</a>
+                        </li>
+                    </ul>
+                </nav>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-boxes fa-4x text-muted mb-3"></i>
+                    <h4 class="text-muted">لا توجد منتجات</h4>
+                    <p class="text-muted">ابدأ بإضافة منتج جديد</p>
+                    <a href="{{ url_for('new_product') }}" class="btn btn-primary">
+                        <i class="fas fa-plus me-2"></i>
+                        إضافة منتج
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="row mt-4">
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-boxes fa-2x text-primary mb-2"></i>
+                    <h5 class="card-title">{{ products|length }}</h5>
+                    <p class="card-text text-muted">إجمالي المنتجات</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-exclamation-triangle fa-2x text-warning mb-2"></i>
+                    <h5 class="card-title">{{ products|selectattr('quantity', '<=', 'min_quantity')|list|length }}</h5>
+                    <p class="card-text text-muted">منخفضة المخزون</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-times fa-2x text-danger mb-2"></i>
+                    <h5 class="card-title">{{ products|selectattr('quantity', '==', 0)|list|length }}</h5>
+                    <p class="card-text text-muted">نفذت</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-check fa-2x text-success mb-2"></i>
+                    <h5 class="card-title">{{ products|selectattr('quantity', '>', 'min_quantity')|list|length }}</h5>
+                    <p class="card-text text-muted">متوفرة</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Filter functionality
+    document.querySelector('form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        // Add filter logic here
+        console.log('Filtering inventory...');
+    });
+
+    // Stock status indicators
+    function updateStockStatus() {
+        const rows = document.querySelectorAll('#productsTable tbody tr');
+        rows.forEach(row => {
+            const quantity = parseInt(row.querySelector('td:nth-child(7)').textContent.trim());
+            const minQuantity = 5; // Default minimum quantity
+            
+            if (quantity <= minQuantity) {
+                row.classList.add('table-warning');
+            } else if (quantity === 0) {
+                row.classList.add('table-danger');
+            } else {
+                row.classList.add('table-success');
+            }
+        });
+    }
+
+    // Initialize stock status
+    document.addEventListener('DOMContentLoaded', function() {
+        updateStockStatus();
+    });
+</script>
+{% endblock %} 

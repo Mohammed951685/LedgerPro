@@ -1,0 +1,311 @@
+{% extends "base.html" %}
+
+{% block title %}تفاصيل العميل - {{ customer.name }} - LedgerPro{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Page header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800">
+                <i class="fas fa-user me-2"></i>
+                تفاصيل العميل: {{ customer.name }}
+            </h1>
+            <p class="text-muted">عرض معلومات العميل وتاريخه</p>
+        </div>
+        <div>
+            <a href="{{ url_for('customers_list') }}" class="btn btn-outline-secondary me-2">
+                <i class="fas fa-arrow-right me-2"></i>
+                العودة للقائمة
+            </a>
+            <button class="btn btn-outline-primary me-2" onclick="editCustomer()">
+                <i class="fas fa-edit me-2"></i>
+                تعديل
+            </button>
+            <button class="btn btn-outline-success" onclick="sendMessage()">
+                <i class="fas fa-envelope me-2"></i>
+                إرسال رسالة
+            </button>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Customer Information -->
+        <div class="col-md-4">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-info-circle me-2"></i>
+                        معلومات العميل
+                    </h5>
+                </div>
+                <div class="card-body text-center">
+                    <div class="mb-3">
+                        <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center text-white mx-auto" 
+                             style="width: 120px; height: 120px;">
+                            <span class="h1 fw-bold">{{ customer.name[0].upper() }}</span>
+                        </div>
+                    </div>
+                    <h5 class="card-title">{{ customer.name }}</h5>
+                    <p class="text-muted mb-3">عميل منذ {{ customer.created_at.strftime('%Y-%m-%d') }}</p>
+                    
+                    <div class="text-start">
+                        {% if customer.phone %}
+                        <div class="mb-2">
+                            <i class="fas fa-phone text-primary me-2"></i>
+                            <a href="tel:{{ customer.phone }}" class="text-decoration-none">{{ customer.phone }}</a>
+                        </div>
+                        {% endif %}
+                        
+                        {% if customer.email %}
+                        <div class="mb-2">
+                            <i class="fas fa-envelope text-primary me-2"></i>
+                            <a href="mailto:{{ customer.email }}" class="text-decoration-none">{{ customer.email }}</a>
+                        </div>
+                        {% endif %}
+                        
+                        {% if customer.address %}
+                        <div class="mb-2">
+                            <i class="fas fa-map-marker-alt text-primary me-2"></i>
+                            <span>{{ customer.address }}</span>
+                        </div>
+                        {% endif %}
+                        
+                        <div class="mb-2">
+                            <i class="fas fa-star text-warning me-2"></i>
+                            <span>نقاط الولاء: {{ customer.loyalty_points }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-bolt me-2"></i>
+                        إجراءات سريعة
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('new_sale') }}?customer_id={{ customer.id }}" class="btn btn-success">
+                            <i class="fas fa-plus me-2"></i>
+                            فاتورة جديدة
+                        </a>
+                        <button class="btn btn-outline-primary" onclick="viewHistory()">
+                            <i class="fas fa-history me-2"></i>
+                            عرض التاريخ
+                        </button>
+                        <button class="btn btn-outline-warning" onclick="addPoints()">
+                            <i class="fas fa-plus-circle me-2"></i>
+                            إضافة نقاط
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Customer Status -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-chart-pie me-2"></i>
+                        حالة العميل
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="text-center">
+                        <div class="mb-3">
+                            <span class="badge bg-success fs-6 p-2">عميل نشط</span>
+                        </div>
+                        <div class="row text-center">
+                            <div class="col-6">
+                                <div class="border-end">
+                                    <div class="h4 text-primary">{{ total_invoices }}</div>
+                                    <small class="text-muted">إجمالي الفواتير</small>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="h4 text-success">{{ total_amount }} ريال</div>
+                                <small class="text-muted">إجمالي المشتريات</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Customer History -->
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-history me-2"></i>
+                        تاريخ العميل
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <ul class="nav nav-tabs" id="customerTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="invoices-tab" data-bs-toggle="tab" data-bs-target="#invoices" type="button" role="tab">
+                                <i class="fas fa-receipt me-2"></i>
+                                الفواتير
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="returns-tab" data-bs-toggle="tab" data-bs-target="#returns" type="button" role="tab">
+                                <i class="fas fa-undo me-2"></i>
+                                المرتجعات
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="loyalty-tab" data-bs-toggle="tab" data-bs-target="#loyalty" type="button" role="tab">
+                                <i class="fas fa-star me-2"></i>
+                                نقاط الولاء
+                            </button>
+                        </li>
+                    </ul>
+                    
+                    <div class="tab-content mt-3" id="customerTabsContent">
+                        <!-- Invoices Tab -->
+                        <div class="tab-pane fade show active" id="invoices" role="tabpanel">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>رقم الفاتورة</th>
+                                            <th>التاريخ</th>
+                                            <th>المبلغ</th>
+                                            <th>النوع</th>
+                                            <th>الحالة</th>
+                                            <th>الإجراءات</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for invoice in customer.invoices %}
+                                        <tr>
+                                            <td>
+                                                <a href="#" class="text-decoration-none">{{ invoice.invoice_number }}</a>
+                                            </td>
+                                            <td>{{ invoice.created_at.strftime('%Y-%m-%d') }}</td>
+                                            <td>{{ invoice.total_amount }} ريال</td>
+                                            <td>
+                                                <span class="badge bg-{{ 'success' if invoice.invoice_type == 'cash' else 'warning' if invoice.invoice_type == 'credit' else 'info' }}">
+                                                    {{ 'نقدي' if invoice.invoice_type == 'cash' else 'آجل' if invoice.invoice_type == 'credit' else 'فيزا' }}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-{{ 'success' if invoice.status == 'paid' else 'warning' if invoice.status == 'pending' else 'danger' }}">
+                                                    {{ 'مدفوع' if invoice.status == 'paid' else 'معلق' if invoice.status == 'pending' else 'ملغي' }}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <div class="btn-group btn-group-sm">
+                                                    <button class="btn btn-outline-primary" onclick="viewInvoice({{ invoice.id }})">
+                                                        <i class="fas fa-eye"></i>
+                                                    </button>
+                                                    <button class="btn btn-outline-success" onclick="printInvoice({{ invoice.id }})">
+                                                        <i class="fas fa-print"></i>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        {% else %}
+                                        <tr>
+                                            <td colspan="6" class="text-center text-muted">
+                                                لا توجد فواتير لهذا العميل
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        
+                        <!-- Returns Tab -->
+                        <div class="tab-pane fade" id="returns" role="tabpanel">
+                            <div class="text-center text-muted py-5">
+                                <i class="fas fa-undo fa-3x mb-3"></i>
+                                <p>لا توجد مرتجعات لهذا العميل</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Loyalty Tab -->
+                        <div class="tab-pane fade" id="loyalty" role="tabpanel">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="card bg-light">
+                                        <div class="card-body text-center">
+                                            <h3 class="text-primary">{{ customer.loyalty_points }}</h3>
+                                            <p class="mb-0">النقاط الحالية</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="card bg-light">
+                                        <div class="card-body text-center">
+                                            <h3 class="text-success">{{ total_amount // 100 }}</h3>
+                                            <p class="mb-0">النقاط المكتسبة</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-4">
+                                <h6>قواعد برنامج الولاء:</h6>
+                                <ul class="list-unstyled">
+                                    <li><i class="fas fa-check text-success me-2"></i>كل 100 ريال = نقطة واحدة</li>
+                                    <li><i class="fas fa-check text-success me-2"></i>النقاط صالحة لمدة سنة</li>
+                                    <li><i class="fas fa-check text-success me-2"></i>يمكن استبدال النقاط بخصومات</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function editCustomer() {
+    // Redirect to edit customer page
+    window.location.href = "{{ url_for('edit_customer', customer_id=customer.id) }}";
+}
+
+function sendMessage() {
+    // Show message modal
+    alert('سيتم إرسال رسالة للعميل قريباً...');
+}
+
+function viewHistory() {
+    // Switch to invoices tab
+    document.getElementById('invoices-tab').click();
+}
+
+function addPoints() {
+    // Show add points modal
+    alert('سيتم إضافة نقاط للعميل قريباً...');
+}
+
+function viewInvoice(invoiceId) {
+    // Redirect to invoice detail page
+    window.location.href = `/sales/${invoiceId}`;
+}
+
+function printInvoice(invoiceId) {
+    // Open print dialog for invoice
+    window.open(`/sales/${invoiceId}/print`, '_blank');
+}
+
+// Initialize tooltips
+document.addEventListener('DOMContentLoaded', function() {
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+});
+</script>
+{% endblock %} 

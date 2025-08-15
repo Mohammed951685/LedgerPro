@@ -1,0 +1,372 @@
+{% extends "base.html" %}
+
+{% block title %}فاتورة جديدة - LedgerPro{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800">
+                <i class="fas fa-plus me-2"></i>
+                فاتورة جديدة
+            </h1>
+            <p class="text-muted">إنشاء فاتورة مبيعات جديدة</p>
+        </div>
+        <div>
+            <a href="{{ url_for('sales_list') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-right me-2"></i>
+                العودة للقائمة
+            </a>
+        </div>
+    </div>
+
+    <form id="invoiceForm">
+        <div class="row">
+            <div class="col-md-4">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-info-circle me-2"></i>
+                            تفاصيل الفاتورة
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label">رقم الفاتورة</label>
+                            <input type="text" class="form-control" id="invoiceNumber" readonly 
+                                   value="INV-{{ moment().format('YYYYMMDDHHmmss') }}">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">العميل</label>
+                            <select class="form-select" id="customerSelect">
+                                <option value="">اختر العميل</option>
+                                {% for customer in customers %}
+                                <option value="{{ customer.id }}" data-phone="{{ customer.phone }}">
+                                    {{ customer.name }} - {{ customer.phone }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">نوع الفاتورة</label>
+                            <select class="form-select" id="invoiceType">
+                                <option value="cash">نقدي</option>
+                                <option value="credit">آجل</option>
+                                <option value="visa">فيزا</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">تاريخ الاستحقاق</label>
+                            <input type="date" class="form-control" id="dueDate" style="display: none;">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">ملاحظات</label>
+                            <textarea class="form-control" id="notes" rows="3" placeholder="أضف ملاحظات للفاتورة..."></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-8">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-boxes me-2"></i>
+                            المنتجات
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">المنتج</label>
+                                <select class="form-select" id="productSelect">
+                                    <option value="">اختر المنتج</option>
+                                    {% for product in products %}
+                                    <option value="{{ product.id }}" 
+                                            data-price="{{ product.selling_price }}"
+                                            data-stock="{{ product.quantity }}">
+                                        {{ product.name }} - {{ product.code }} (المخزون: {{ product.quantity }})
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label">الكمية</label>
+                                <input type="number" class="form-control" id="quantity" min="1" value="1">
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label">السعر</label>
+                                <input type="number" class="form-control" id="unitPrice" step="0.01" readonly>
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label">&nbsp;</label>
+                                <button type="button" class="btn btn-primary w-100" id="addProductBtn">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table table-hover" id="productsTable">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>المنتج</th>
+                                        <th>الكمية</th>
+                                        <th>السعر</th>
+                                        <th>المجموع</th>
+                                        <th>الإجراءات</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="productsTableBody">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-8 offset-md-4">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-calculator me-2"></i>
+                            ملخص الفاتورة
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">المجموع الفرعي</label>
+                                    <input type="number" class="form-control" id="subtotal" step="0.01" readonly>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">نسبة الضريبة (%)</label>
+                                    <input type="number" class="form-control" id="taxRate" value="15" min="0" max="100">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">مبلغ الضريبة</label>
+                                    <input type="number" class="form-control" id="taxAmount" step="0.01" readonly>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">نسبة الخصم (%)</label>
+                                    <input type="number" class="form-control" id="discountRate" value="0" min="0" max="100">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">مبلغ الخصم</label>
+                                    <input type="number" class="form-control" id="discountAmount" step="0.01" readonly>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">الإجمالي النهائي</label>
+                                    <input type="number" class="form-control" id="totalAmount" step="0.01" readonly>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="text-center mt-4">
+                            <button type="submit" class="btn btn-success btn-lg me-3">
+                                <i class="fas fa-save me-2"></i>
+                                حفظ الفاتورة
+                            </button>
+                            <button type="button" class="btn btn-outline-primary btn-lg me-3">
+                                <i class="fas fa-print me-2"></i>
+                                طباعة
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary btn-lg" id="resetBtn">
+                                <i class="fas fa-undo me-2"></i>
+                                إعادة تعيين
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let invoiceItems = [];
+let currentSubtotal = 0;
+
+document.addEventListener('DOMContentLoaded', function() {
+    setupEventListeners();
+    updateCalculations();
+});
+
+function setupEventListeners() {
+    document.getElementById('productSelect').addEventListener('change', function() {
+        const selectedOption = this.options[this.selectedIndex];
+        if (selectedOption.value) {
+            const price = parseFloat(selectedOption.dataset.price);
+            document.getElementById('unitPrice').value = price.toFixed(2);
+        }
+    });
+
+    document.getElementById('quantity').addEventListener('input', function() {
+        const quantity = parseInt(this.value) || 0;
+        const unitPrice = parseFloat(document.getElementById('unitPrice').value) || 0;
+        const total = quantity * unitPrice;
+        // Update total display if needed
+    });
+
+    document.getElementById('addProductBtn').addEventListener('click', addProduct);
+    document.getElementById('invoiceType').addEventListener('change', function() {
+        const dueDateField = document.getElementById('dueDate');
+        if (this.value === 'credit') {
+            dueDateField.style.display = 'block';
+        } else {
+            dueDateField.style.display = 'none';
+        }
+    });
+
+    document.getElementById('taxRate').addEventListener('input', updateCalculations);
+    document.getElementById('discountRate').addEventListener('input', updateCalculations);
+    document.getElementById('invoiceForm').addEventListener('submit', submitInvoice);
+    document.getElementById('resetBtn').addEventListener('click', resetForm);
+}
+
+function addProduct() {
+    const productSelect = document.getElementById('productSelect');
+    const quantity = parseInt(document.getElementById('quantity').value);
+    const unitPrice = parseFloat(document.getElementById('unitPrice').value);
+    
+    if (!productSelect.value || !quantity || !unitPrice) {
+        alert('يرجى ملء جميع حقول المنتج');
+        return;
+    }
+
+    const selectedOption = productSelect.options[productSelect.selectedIndex];
+    const productId = productSelect.value;
+    const productName = selectedOption.text.split(' - ')[0];
+    const stock = parseInt(selectedOption.dataset.stock);
+
+    if (quantity > stock) {
+        alert('الكمية المطلوبة أكبر من المخزون المتاح');
+        return;
+    }
+
+    const item = {
+        product_id: productId,
+        name: productName,
+        quantity: quantity,
+        unit_price: unitPrice,
+        total_price: quantity * unitPrice
+    };
+
+    invoiceItems.push(item);
+    updateProductsTable();
+    updateCalculations();
+    resetProductForm();
+}
+
+function updateProductsTable() {
+    const tbody = document.getElementById('productsTableBody');
+    tbody.innerHTML = '';
+
+    invoiceItems.forEach((item, index) => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td>${item.name}</td>
+            <td>${item.quantity}</td>
+            <td>${item.unit_price.toFixed(2)} ريال</td>
+            <td>${item.total_price.toFixed(2)} ريال</td>
+            <td>
+                <button type="button" class="btn btn-sm btn-outline-danger" onclick="removeProduct(${index})">
+                    <i class="fas fa-trash"></i>
+                </button>
+            </td>
+        `;
+        tbody.appendChild(row);
+    });
+}
+
+function removeProduct(index) {
+    invoiceItems.splice(index, 1);
+    updateProductsTable();
+    updateCalculations();
+}
+
+function updateCalculations() {
+    currentSubtotal = invoiceItems.reduce((sum, item) => sum + item.total_price, 0);
+    
+    const taxRate = parseFloat(document.getElementById('taxRate').value) || 0;
+    const discountRate = parseFloat(document.getElementById('discountRate').value) || 0;
+    
+    const taxAmount = (currentSubtotal * taxRate) / 100;
+    const discountAmount = (currentSubtotal * discountRate) / 100;
+    const totalAmount = currentSubtotal + taxAmount - discountAmount;
+    
+    document.getElementById('subtotal').value = currentSubtotal.toFixed(2);
+    document.getElementById('taxAmount').value = taxAmount.toFixed(2);
+    document.getElementById('discountAmount').value = discountAmount.toFixed(2);
+    document.getElementById('totalAmount').value = totalAmount.toFixed(2);
+}
+
+function resetProductForm() {
+    document.getElementById('productSelect').value = '';
+    document.getElementById('quantity').value = '1';
+    document.getElementById('unitPrice').value = '';
+}
+
+function resetForm() {
+    if (confirm('هل أنت متأكد من إعادة تعيين الفاتورة؟')) {
+        invoiceItems = [];
+        updateProductsTable();
+        updateCalculations();
+        resetProductForm();
+        document.getElementById('invoiceForm').reset();
+        document.getElementById('dueDate').style.display = 'none';
+    }
+}
+
+function submitInvoice() {
+    if (invoiceItems.length === 0) {
+        alert('يرجى إضافة منتجات للفاتورة');
+        return;
+    }
+
+    const invoiceData = {
+        customer_id: document.getElementById('customerSelect').value || null,
+        invoice_type: document.getElementById('invoiceType').value,
+        due_date: document.getElementById('dueDate').value || null,
+        notes: document.getElementById('notes').value,
+        subtotal: parseFloat(document.getElementById('subtotal').value),
+        tax_amount: parseFloat(document.getElementById('taxAmount').value),
+        discount_amount: parseFloat(document.getElementById('discountAmount').value),
+        total_amount: parseFloat(document.getElementById('totalAmount').value),
+        items: invoiceItems
+    };
+
+    fetch('{{ url_for("new_sale") }}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(invoiceData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('تم إنشاء الفاتورة بنجاح!');
+            window.location.href = '{{ url_for("sales_list") }}';
+        } else {
+            alert('حدث خطأ أثناء إنشاء الفاتورة');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('حدث خطأ أثناء إنشاء الفاتورة');
+    });
+}
+</script>
+{% endblock %} 

@@ -1,0 +1,335 @@
+{% extends "base.html" %}
+
+{% block title %}إضافة منتج جديد - LedgerPro{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Page header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800">
+                <i class="fas fa-plus me-2"></i>
+                إضافة منتج جديد
+            </h1>
+            <p class="text-muted">إضافة منتج جديد للمخزون</p>
+        </div>
+        <div>
+            <a href="{{ url_for('inventory_list') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-right me-2"></i>
+                العودة للقائمة
+            </a>
+        </div>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data">
+        <div class="row">
+            <!-- Product Details -->
+            <div class="col-md-8">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-info-circle me-2"></i>
+                            تفاصيل المنتج
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">اسم المنتج <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" name="name" required 
+                                           placeholder="أدخل اسم المنتج">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">كود المنتج <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" name="code" required 
+                                           placeholder="أدخل كود المنتج">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">وصف المنتج</label>
+                            <textarea class="form-control" name="description" rows="3" 
+                                      placeholder="أدخل وصف المنتج..."></textarea>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">التصنيف</label>
+                                    <select class="form-select" name="category_id">
+                                        <option value="">اختر التصنيف</option>
+                                        {% for category in categories %}
+                                        <option value="{{ category.id }}">{{ category.name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">صورة المنتج</label>
+                                    <input type="file" class="form-control" name="image" 
+                                           accept="image/*">
+                                    <small class="form-text text-muted">PNG, JPG, JPEG حتى 5MB</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pricing -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-dollar-sign me-2"></i>
+                            التسعير
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">سعر الشراء <span class="text-danger">*</span></label>
+                                    <div class="input-group">
+                                        <input type="number" class="form-control" name="purchase_price" 
+                                               step="0.01" min="0" required placeholder="0.00">
+                                        <span class="input-group-text">ريال</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">سعر البيع <span class="text-danger">*</span></label>
+                                    <div class="input-group">
+                                        <input type="number" class="form-control" name="selling_price" 
+                                               step="0.01" min="0" required placeholder="0.00">
+                                        <span class="input-group-text">ريال</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">الكمية الأولية <span class="text-danger">*</span></label>
+                                    <input type="number" class="form-control" name="quantity" 
+                                           min="0" required placeholder="0">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">الحد الأدنى للمخزون</label>
+                                    <input type="number" class="form-control" name="min_quantity" 
+                                           min="0" value="5" placeholder="5">
+                                    <small class="form-text text-muted">سيتم التنبيه عند الوصول لهذا الحد</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">تاريخ انتهاء الصلاحية</label>
+                                    <input type="date" class="form-control" name="expiry_date">
+                                    <small class="form-text text-muted">اختياري - للمنتجات القابلة للتلف</small>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">الباركود</label>
+                                    <input type="text" class="form-control" name="barcode" 
+                                           placeholder="أدخل الباركود">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-md-4">
+                <!-- Product Preview -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-eye me-2"></i>
+                            معاينة المنتج
+                        </h5>
+                    </div>
+                    <div class="card-body text-center">
+                        <div id="imagePreview" class="mb-3">
+                            <div class="bg-light rounded d-flex align-items-center justify-content-center" 
+                                 style="width: 200px; height: 200px; margin: 0 auto;">
+                                <i class="fas fa-image fa-3x text-muted"></i>
+                            </div>
+                        </div>
+                        <div id="productInfo" class="text-start">
+                            <p class="text-muted">أدخل تفاصيل المنتج لرؤية المعاينة</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-bolt me-2"></i>
+                            إجراءات سريعة
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-save me-2"></i>
+                                حفظ المنتج
+                            </button>
+                            <button type="button" class="btn btn-outline-primary" id="generateCodeBtn">
+                                <i class="fas fa-barcode me-2"></i>
+                                توليد كود تلقائي
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary" id="resetBtn">
+                                <i class="fas fa-undo me-2"></i>
+                                إعادة تعيين
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Help -->
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-question-circle me-2"></i>
+                            مساعدة
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled small">
+                            <li class="mb-2">
+                                <i class="fas fa-info-circle text-info me-1"></i>
+                                الحقول المطلوبة مميزة بعلامة <span class="text-danger">*</span>
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-lightbulb text-warning me-1"></i>
+                                استخدم كود فريد لكل منتج
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-exclamation-triangle text-warning me-1"></i>
+                                حدد الحد الأدنى للمخزون للتنبيهات
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    setupEventListeners();
+    setupImagePreview();
+});
+
+function setupEventListeners() {
+    // Generate code button
+    document.getElementById('generateCodeBtn').addEventListener('click', generateProductCode);
+    
+    // Reset button
+    document.getElementById('resetBtn').addEventListener('click', resetForm);
+    
+    // Form inputs for live preview
+    document.querySelectorAll('input[name="name"], input[name="code"], input[name="purchase_price"], input[name="selling_price"]')
+        .forEach(input => {
+            input.addEventListener('input', updateProductPreview);
+        });
+}
+
+function setupImagePreview() {
+    const imageInput = document.querySelector('input[name="image"]');
+    imageInput.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const preview = document.getElementById('imagePreview');
+                preview.innerHTML = `
+                    <img src="${e.target.result}" alt="معاينة المنتج" 
+                         class="img-fluid rounded" style="max-width: 200px; max-height: 200px;">
+                `;
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+}
+
+function generateProductCode() {
+    const timestamp = Date.now().toString(36).toUpperCase();
+    const random = Math.random().toString(36).substring(2, 5).toUpperCase();
+    const code = `PRD-${timestamp}-${random}`;
+    document.querySelector('input[name="code"]').value = code;
+    updateProductPreview();
+}
+
+function updateProductPreview() {
+    const name = document.querySelector('input[name="name"]').value;
+    const code = document.querySelector('input[name="code"]').value;
+    const purchasePrice = document.querySelector('input[name="purchase_price"]').value;
+    const sellingPrice = document.querySelector('input[name="selling_price"]').value;
+    
+    const preview = document.getElementById('productInfo');
+    
+    if (name || code || purchasePrice || sellingPrice) {
+        let html = '<div class="small">';
+        if (name) html += `<strong>الاسم:</strong> ${name}<br>`;
+        if (code) html += `<strong>الكود:</strong> <span class="badge bg-secondary">${code}</span><br>`;
+        if (purchasePrice) html += `<strong>سعر الشراء:</strong> <span class="text-success">${purchasePrice} ريال</span><br>`;
+        if (sellingPrice) html += `<strong>سعر البيع:</strong> <span class="text-primary">${sellingPrice} ريال</span><br>`;
+        
+        if (purchasePrice && sellingPrice) {
+            const profit = parseFloat(sellingPrice) - parseFloat(purchasePrice);
+            const profitMargin = ((profit / parseFloat(purchasePrice)) * 100).toFixed(2);
+            html += `<strong>الربح:</strong> <span class="text-success">${profit.toFixed(2)} ريال (${profitMargin}%)</span>`;
+        }
+        
+        html += '</div>';
+        preview.innerHTML = html;
+    } else {
+        preview.innerHTML = '<p class="text-muted">أدخل تفاصيل المنتج لرؤية المعاينة</p>';
+    }
+}
+
+function resetForm() {
+    if (confirm('هل أنت متأكد من إعادة تعيين النموذج؟')) {
+        document.querySelector('form').reset();
+        document.getElementById('imagePreview').innerHTML = `
+            <div class="bg-light rounded d-flex align-items-center justify-content-center" 
+                 style="width: 200px; height: 200px; margin: 0 auto;">
+                <i class="fas fa-image fa-3x text-muted"></i>
+            </div>
+        `;
+        document.getElementById('productInfo').innerHTML = '<p class="text-muted">أدخل تفاصيل المنتج لرؤية المعاينة</p>';
+    }
+}
+
+// Auto-calculate profit margin
+document.querySelector('input[name="selling_price"]').addEventListener('input', function() {
+    const purchasePrice = parseFloat(document.querySelector('input[name="purchase_price"]').value) || 0;
+    const sellingPrice = parseFloat(this.value) || 0;
+    
+    if (purchasePrice > 0 && sellingPrice > 0) {
+        const profit = sellingPrice - purchasePrice;
+        const profitMargin = ((profit / purchasePrice) * 100).toFixed(2);
+        
+        // You can add a profit margin display field if needed
+        console.log(`Profit: ${profit.toFixed(2)} SAR (${profitMargin}%)`);
+    }
+});
+</script>
+{% endblock %} 

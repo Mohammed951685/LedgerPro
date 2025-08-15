@@ -1,0 +1,237 @@
+{% extends "base.html" %}
+
+{% block title %}قائمة المبيعات - LedgerPro{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Page header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800">
+                <i class="fas fa-shopping-cart me-2"></i>
+                قائمة المبيعات
+            </h1>
+            <p class="text-muted">إدارة جميع الفواتير والمبيعات</p>
+        </div>
+        <div>
+            <a href="{{ url_for('new_sale') }}" class="btn btn-primary">
+                <i class="fas fa-plus me-2"></i>
+                فاتورة جديدة
+            </a>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">نوع الفاتورة</label>
+                    <select class="form-select" name="invoice_type">
+                        <option value="">الكل</option>
+                        <option value="cash">نقدي</option>
+                        <option value="credit">آجل</option>
+                        <option value="visa">فيزا</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">الحالة</label>
+                    <select class="form-select" name="status">
+                        <option value="">الكل</option>
+                        <option value="paid">مدفوع</option>
+                        <option value="pending">معلق</option>
+                        <option value="cancelled">ملغي</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">من تاريخ</label>
+                    <input type="date" class="form-control" name="start_date">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">إلى تاريخ</label>
+                    <input type="date" class="form-control" name="end_date">
+                </div>
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-search me-2"></i>
+                        بحث
+                    </button>
+                    <button type="reset" class="btn btn-outline-secondary">
+                        <i class="fas fa-undo me-2"></i>
+                        إعادة تعيين
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Sales Table -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="card-title mb-0">
+                <i class="fas fa-list me-2"></i>
+                الفواتير
+            </h5>
+        </div>
+        <div class="card-body">
+            {% if invoices %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>رقم الفاتورة</th>
+                                <th>العميل</th>
+                                <th>المبلغ الإجمالي</th>
+                                <th>المدفوع</th>
+                                <th>المتبقي</th>
+                                <th>نوع الفاتورة</th>
+                                <th>الحالة</th>
+                                <th>التاريخ</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for invoice in invoices %}
+                            <tr>
+                                <td>
+                                    <span class="badge bg-primary">{{ invoice.invoice_number }}</span>
+                                </td>
+                                <td>
+                                    {% if invoice.customer %}
+                                        <div>
+                                            <strong>{{ invoice.customer.name }}</strong>
+                                            {% if invoice.customer.phone %}
+                                                <br><small class="text-muted">{{ invoice.customer.phone }}</small>
+                                            {% endif %}
+                                        </div>
+                                    {% else %}
+                                        <span class="text-muted">عميل نقدي</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <strong class="text-primary">{{ "{:,.2f}".format(invoice.total_amount) }} ريال</strong>
+                                </td>
+                                <td>
+                                    <span class="text-success">{{ "{:,.2f}".format(invoice.paid_amount) }} ريال</span>
+                                </td>
+                                <td>
+                                    {% set remaining = invoice.total_amount - invoice.paid_amount %}
+                                    {% if remaining > 0 %}
+                                        <span class="text-danger">{{ "{:,.2f}".format(remaining) }} ريال</span>
+                                    {% else %}
+                                        <span class="text-success">0.00 ريال</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if invoice.invoice_type == 'cash' %}
+                                        <span class="badge bg-success">
+                                            <i class="fas fa-money-bill me-1"></i>
+                                            نقدي
+                                        </span>
+                                    {% elif invoice.invoice_type == 'credit' %}
+                                        <span class="badge bg-warning">
+                                            <i class="fas fa-clock me-1"></i>
+                                            آجل
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-info">
+                                            <i class="fas fa-credit-card me-1"></i>
+                                            فيزا
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if invoice.status == 'paid' %}
+                                        <span class="badge bg-success">
+                                            <i class="fas fa-check me-1"></i>
+                                            مدفوع
+                                        </span>
+                                    {% elif invoice.status == 'pending' %}
+                                        <span class="badge bg-warning">
+                                            <i class="fas fa-clock me-1"></i>
+                                            معلق
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-danger">
+                                            <i class="fas fa-times me-1"></i>
+                                            ملغي
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div>
+                                        <div>{{ invoice.created_at.strftime('%Y-%m-%d') }}</div>
+                                        <small class="text-muted">{{ invoice.created_at.strftime('%H:%M') }}</small>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <a href="#" class="btn btn-sm btn-outline-primary" title="عرض">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a href="#" class="btn btn-sm btn-outline-success" title="طباعة">
+                                            <i class="fas fa-print"></i>
+                                        </a>
+                                        <a href="#" class="btn btn-sm btn-outline-info" title="تعديل">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        {% if invoice.status == 'pending' %}
+                                        <a href="#" class="btn btn-sm btn-outline-warning" title="تحديث الحالة">
+                                            <i class="fas fa-check-double"></i>
+                                        </a>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                <nav aria-label="Page navigation" class="mt-4">
+                    <ul class="pagination justify-content-center">
+                        <li class="page-item disabled">
+                            <a class="page-link" href="#" tabindex="-1">السابق</a>
+                        </li>
+                        <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                        <li class="page-item"><a class="page-link" href="#">2</a></li>
+                        <li class="page-item"><a class="page-link" href="#">3</a></li>
+                        <li class="page-item">
+                            <a class="page-link" href="#">التالي</a>
+                        </li>
+                    </ul>
+                </nav>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-shopping-cart fa-4x text-muted mb-3"></i>
+                    <h4 class="text-muted">لا توجد فواتير</h4>
+                    <p class="text-muted">ابدأ بإنشاء فاتورة جديدة</p>
+                    <a href="{{ url_for('new_sale') }}" class="btn btn-primary">
+                        <i class="fas fa-plus me-2"></i>
+                        إنشاء فاتورة
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Filter functionality
+    document.querySelector('form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        // Add filter logic here
+        console.log('Filtering...');
+    });
+
+    // Reset filters
+    document.querySelector('button[type="reset"]').addEventListener('click', function() {
+        setTimeout(() => {
+            location.reload();
+        }, 100);
+    });
+</script>
+{% endblock %} 

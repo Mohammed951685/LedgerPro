@@ -1,0 +1,255 @@
+{% extends "base.html" %}
+
+{% block title %}الموردين - LedgerPro{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Page header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800">
+                <i class="fas fa-truck me-2"></i>
+                الموردين
+            </h1>
+            <p class="text-muted">إدارة الموردين والمتعاملين معهم</p>
+        </div>
+        <div>
+            <a href="{{ url_for('new_supplier') }}" class="btn btn-success">
+                <i class="fas fa-plus me-2"></i>
+                إضافة مورد جديد
+            </a>
+        </div>
+    </div>
+
+    <!-- Filters and Search -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label">البحث</label>
+                    <input type="text" class="form-control" name="search" placeholder="اسم المورد، الهاتف، البريد الإلكتروني...">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">المدينة</label>
+                    <select class="form-select" name="city">
+                        <option value="">الكل</option>
+                        <option value="riyadh">الرياض</option>
+                        <option value="jeddah">جدة</option>
+                        <option value="dammam">الدمام</option>
+                        <option value="makkah">مكة المكرمة</option>
+                        <option value="medina">المدينة المنورة</option>
+                        <option value="other">أخرى</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">الحالة</label>
+                    <select class="form-select" name="status">
+                        <option value="">الكل</option>
+                        <option value="active">نشط</option>
+                        <option value="inactive">غير نشط</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">&nbsp;</label>
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-search me-2"></i>
+                            بحث
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Suppliers List -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="card-title mb-0">
+                <i class="fas fa-list me-2"></i>
+                قائمة الموردين
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>المورد</th>
+                            <th>معلومات الاتصال</th>
+                            <th>العنوان</th>
+                            <th>آخر عملية</th>
+                            <th>إجمالي المشتريات</th>
+                            <th>الحالة</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for supplier in suppliers %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center text-white me-3" 
+                                         style="width: 40px; height: 40px;">
+                                        <span class="fw-bold">{{ supplier.name[0].upper() }}</span>
+                                    </div>
+                                    <div>
+                                        <div class="fw-bold">{{ supplier.name }}</div>
+                                        <small class="text-muted">مورد منذ {{ supplier.created_at.strftime('%Y-%m-%d') }}</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                {% if supplier.phone %}
+                                <div class="mb-1">
+                                    <i class="fas fa-phone text-primary me-1"></i>
+                                    <a href="tel:{{ supplier.phone }}" class="text-decoration-none">{{ supplier.phone }}</a>
+                                </div>
+                                {% endif %}
+                                {% if supplier.email %}
+                                <div>
+                                    <i class="fas fa-envelope text-primary me-1"></i>
+                                    <a href="mailto:{{ supplier.email }}" class="text-decoration-none">{{ supplier.email }}</a>
+                                </div>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if supplier.address %}
+                                <div class="text-muted">
+                                    <i class="fas fa-map-marker-alt me-1"></i>
+                                    {{ supplier.address }}
+                                </div>
+                                {% endif %}
+                                {% if supplier.city %}
+                                <div class="text-muted">
+                                    <small>{{ supplier.city }}</small>
+                                </div>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if supplier.last_purchase %}
+                                <div class="text-muted">
+                                    <div>{{ supplier.last_purchase.strftime('%Y-%m-%d') }}</div>
+                                    <small>{{ supplier.last_purchase.strftime('%H:%M') }}</small>
+                                </div>
+                                {% else %}
+                                <span class="text-muted">لا توجد عمليات</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="fw-bold text-success">{{ supplier.total_purchases }} ريال</div>
+                                <small class="text-muted">{{ supplier.purchase_count }} عملية</small>
+                            </td>
+                            <td>
+                                <span class="badge bg-{{ 'success' if supplier.is_active else 'secondary' }}">
+                                    {{ 'نشط' if supplier.is_active else 'غير نشط' }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <a href="{{ url_for('supplier_detail', supplier_id=supplier.id) }}" 
+                                       class="btn btn-outline-primary" title="عرض التفاصيل">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <a href="{{ url_for('edit_supplier', supplier_id=supplier.id) }}" 
+                                       class="btn btn-outline-warning" title="تعديل">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <button class="btn btn-outline-success" onclick="createPurchase({{ supplier.id }})" title="إنشاء عملية شراء">
+                                        <i class="fas fa-plus"></i>
+                                    </button>
+                                    <button class="btn btn-outline-info" onclick="sendMessage({{ supplier.id }})" title="إرسال رسالة">
+                                        <i class="fas fa-envelope"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-5">
+                                <i class="fas fa-truck fa-3x mb-3"></i>
+                                <p>لا توجد موردين مسجلين</p>
+                                <a href="{{ url_for('new_supplier') }}" class="btn btn-primary">
+                                    <i class="fas fa-plus me-2"></i>
+                                    إضافة أول مورد
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mt-4">
+        <div class="col-md-3 mb-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-truck fa-2x text-primary mb-2"></i>
+                    <h5>{{ suppliers|length }}</h5>
+                    <p class="text-muted mb-0">إجمالي الموردين</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-shopping-cart fa-2x text-success mb-2"></i>
+                    <h5>{{ total_purchases|default(0) }} ريال</h5>
+                    <p class="text-muted mb-0">إجمالي المشتريات</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-chart-line fa-2x text-warning mb-2"></i>
+                    <h5>{{ active_suppliers|default(0) }}</h5>
+                    <p class="text-muted mb-0">الموردين النشطين</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-calendar fa-2x text-info mb-2"></i>
+                    <h5>{{ this_month_purchases|default(0) }} ريال</h5>
+                    <p class="text-muted mb-0">مشتريات هذا الشهر</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function createPurchase(supplierId) {
+    // Redirect to create purchase page
+    window.location.href = `/purchases/new?supplier_id=${supplierId}`;
+}
+
+function sendMessage(supplierId) {
+    // Show message modal
+    alert('سيتم إرسال رسالة للمورد قريباً...');
+}
+
+// Update supplier status visual cues
+document.addEventListener('DOMContentLoaded', function() {
+    // Add any initialization code here
+});
+
+// Quick actions
+function exportSuppliers() {
+    // Export suppliers to Excel/PDF
+    alert('سيتم تصدير قائمة الموردين قريباً...');
+}
+
+function importSuppliers() {
+    // Import suppliers from file
+    alert('سيتم استيراد الموردين قريباً...');
+}
+</script>
+{% endblock %} 

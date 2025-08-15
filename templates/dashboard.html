@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+
+{% block title %}لوحة التحكم - LedgerPro{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Page header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800">
+                <i class="fas fa-tachometer-alt me-2"></i>
+                لوحة التحكم
+            </h1>
+            <p class="text-muted">مرحباً بك في نظام LedgerPro لإدارة المحاسبة والمبيعات</p>
+        </div>
+        <div>
+            <a href="{{ url_for('new_sale') }}" class="btn btn-primary">
+                <i class="fas fa-plus me-2"></i>
+                فاتورة جديدة
+            </a>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="stats-card">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <div class="text-white-50 small">إجمالي المبيعات</div>
+                        <div class="text-white h4 mb-0">{{ "{:,.2f}".format(total_sales) }} ريال</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-dollar-sign icon"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="stats-card">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <div class="text-white-50 small">إجمالي العملاء</div>
+                        <div class="text-white h4 mb-0">{{ total_customers }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-users icon"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="stats-card">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <div class="text-white-50 small">إجمالي المنتجات</div>
+                        <div class="text-white h4 mb-0">{{ total_products }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-boxes icon"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="stats-card">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <div class="text-white-50 small">منتجات منخفضة المخزون</div>
+                        <div class="text-white h4 mb-0">{{ low_stock_products }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-exclamation-triangle icon"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-bolt me-2"></i>
+                        إجراءات سريعة
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <a href="{{ url_for('new_sale') }}" class="btn btn-outline-primary w-100 h-100 d-flex flex-column align-items-center justify-content-center p-3">
+                                <i class="fas fa-shopping-cart fa-2x mb-2"></i>
+                                <span>فاتورة جديدة</span>
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="{{ url_for('new_product') }}" class="btn btn-outline-success w-100 h-100 d-flex flex-column align-items-center justify-content-center p-3">
+                                <i class="fas fa-plus fa-2x mb-2"></i>
+                                <span>إضافة منتج</span>
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="{{ url_for('new_customer') }}" class="btn btn-outline-info w-100 h-100 d-flex flex-column align-items-center justify-content-center p-3">
+                                <i class="fas fa-user-plus fa-2x mb-2"></i>
+                                <span>إضافة عميل</span>
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="{{ url_for('reports') }}" class="btn btn-outline-warning w-100 h-100 d-flex flex-column align-items-center justify-content-center p-3">
+                                <i class="fas fa-chart-bar fa-2x mb-2"></i>
+                                <span>التقارير</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Invoices -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-receipt me-2"></i>
+                        آخر الفواتير
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if recent_invoices %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>رقم الفاتورة</th>
+                                        <th>العميل</th>
+                                        <th>المبلغ</th>
+                                        <th>النوع</th>
+                                        <th>الحالة</th>
+                                        <th>التاريخ</th>
+                                        <th>الإجراءات</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for invoice in recent_invoices %}
+                                    <tr>
+                                        <td>
+                                            <span class="badge bg-primary">{{ invoice.invoice_number }}</span>
+                                        </td>
+                                        <td>
+                                            {% if invoice.customer %}
+                                                {{ invoice.customer.name }}
+                                            {% else %}
+                                                عميل نقدي
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <strong>{{ "{:,.2f}".format(invoice.total_amount) }} ريال</strong>
+                                        </td>
+                                        <td>
+                                            {% if invoice.invoice_type == 'cash' %}
+                                                <span class="badge bg-success">نقدي</span>
+                                            {% elif invoice.invoice_type == 'credit' %}
+                                                <span class="badge bg-warning">آجل</span>
+                                            {% else %}
+                                                <span class="badge bg-info">فيزا</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if invoice.status == 'paid' %}
+                                                <span class="badge bg-success">مدفوع</span>
+                                            {% elif invoice.status == 'pending' %}
+                                                <span class="badge bg-warning">معلق</span>
+                                            {% else %}
+                                                <span class="badge bg-danger">ملغي</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ invoice.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                                        <td>
+                                            <a href="#" class="btn btn-sm btn-outline-primary">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            <a href="#" class="btn btn-sm btn-outline-success">
+                                                <i class="fas fa-print"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-receipt fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">لا توجد فواتير حديثة</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Auto-refresh dashboard every 30 seconds
+    setInterval(function() {
+        location.reload();
+    }, 30000);
+</script>
+{% endblock %} 

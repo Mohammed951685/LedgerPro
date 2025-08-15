@@ -1,0 +1,344 @@
+{% extends "base.html" %}
+
+{% block title %}تفاصيل الفاتورة - {{ invoice.invoice_number }} - LedgerPro{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Page header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800">
+                <i class="fas fa-receipt me-2"></i>
+                فاتورة رقم: {{ invoice.invoice_number }}
+            </h1>
+            <p class="text-muted">عرض تفاصيل الفاتورة</p>
+        </div>
+        <div>
+            <a href="{{ url_for('sales_list') }}" class="btn btn-outline-secondary me-2">
+                <i class="fas fa-arrow-right me-2"></i>
+                العودة للقائمة
+            </a>
+            <button class="btn btn-outline-primary me-2" onclick="editInvoice()">
+                <i class="fas fa-edit me-2"></i>
+                تعديل
+            </button>
+            <button class="btn btn-outline-success me-2" onclick="printInvoice()">
+                <i class="fas fa-print me-2"></i>
+                طباعة
+            </button>
+            <button class="btn btn-outline-warning" onclick="createReturn()">
+                <i class="fas fa-undo me-2"></i>
+                مرتجع
+            </button>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Invoice Information -->
+        <div class="col-md-4">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-info-circle me-2"></i>
+                        معلومات الفاتورة
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <strong>رقم الفاتورة:</strong>
+                        <div class="h5 text-primary">{{ invoice.invoice_number }}</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <strong>التاريخ:</strong>
+                        <div>{{ invoice.created_at.strftime('%Y-%m-%d %H:%M') }}</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <strong>نوع الفاتورة:</strong>
+                        <div>
+                            <span class="badge bg-{{ 'success' if invoice.invoice_type == 'cash' else 'warning' if invoice.invoice_type == 'credit' else 'info' }}">
+                                {{ 'نقدي' if invoice.invoice_type == 'cash' else 'آجل' if invoice.invoice_type == 'credit' else 'فيزا' }}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <strong>الحالة:</strong>
+                        <div>
+                            <span class="badge bg-{{ 'success' if invoice.status == 'paid' else 'warning' if invoice.status == 'pending' else 'danger' }}">
+                                {{ 'مدفوع' if invoice.status == 'paid' else 'معلق' if invoice.status == 'pending' else 'ملغي' }}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    {% if invoice.due_date %}
+                    <div class="mb-3">
+                        <strong>تاريخ الاستحقاق:</strong>
+                        <div>{{ invoice.due_date.strftime('%Y-%m-%d') }}</div>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="mb-3">
+                        <strong>الموظف:</strong>
+                        <div>{{ invoice.user.username if invoice.user else 'غير محدد' }}</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <strong>الفرع:</strong>
+                        <div>{{ invoice.branch.name if invoice.branch else 'غير محدد' }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Customer Information -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-user me-2"></i>
+                        معلومات العميل
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if invoice.customer %}
+                    <div class="mb-3">
+                        <strong>الاسم:</strong>
+                        <div>{{ invoice.customer.name }}</div>
+                    </div>
+                    
+                    {% if invoice.customer.phone %}
+                    <div class="mb-3">
+                        <strong>الهاتف:</strong>
+                        <div>
+                            <a href="tel:{{ invoice.customer.phone }}" class="text-decoration-none">
+                                {{ invoice.customer.phone }}
+                            </a>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if invoice.customer.email %}
+                    <div class="mb-3">
+                        <strong>البريد الإلكتروني:</strong>
+                        <div>
+                            <a href="mailto:{{ invoice.customer.email }}" class="text-decoration-none">
+                                {{ invoice.customer.email }}
+                            </a>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if invoice.customer.address %}
+                    <div class="mb-3">
+                        <strong>العنوان:</strong>
+                        <div>{{ invoice.customer.address }}</div>
+                    </div>
+                    {% endif %}
+                    {% else %}
+                    <p class="text-muted">عميل نقدي</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Payment Summary -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-calculator me-2"></i>
+                        ملخص الدفع
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <div class="border-end">
+                                <div class="h5 text-primary">{{ invoice.total_amount }} ريال</div>
+                                <small class="text-muted">إجمالي الفاتورة</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="h5 text-success">{{ invoice.paid_amount }} ريال</div>
+                            <small class="text-muted">المدفوع</small>
+                        </div>
+                    </div>
+                    
+                    {% if invoice.paid_amount < invoice.total_amount %}
+                    <hr>
+                    <div class="text-center">
+                        <div class="h5 text-warning">{{ invoice.total_amount - invoice.paid_amount }} ريال</div>
+                        <small class="text-muted">المتبقي</small>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Invoice Items -->
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-list me-2"></i>
+                        تفاصيل الفاتورة
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>المنتج</th>
+                                    <th>الكمية</th>
+                                    <th>سعر الوحدة</th>
+                                    <th>الإجمالي</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in invoice.items %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            {% if item.product and item.product.image_path %}
+                                            <img src="{{ item.product.image_path }}" alt="{{ item.product.name }}" 
+                                                 class="rounded me-2" style="width: 40px; height: 40px; object-fit: cover;">
+                                            {% else %}
+                                            <div class="bg-light rounded d-flex align-items-center justify-content-center me-2" 
+                                                 style="width: 40px; height: 40px;">
+                                                <i class="fas fa-box text-muted"></i>
+                                            </div>
+                                            {% endif %}
+                                            <div>
+                                                <div class="fw-bold">{{ item.product.name if item.product else 'منتج محذوف' }}</div>
+                                                {% if item.product %}
+                                                <small class="text-muted">{{ item.product.code }}</small>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>{{ item.quantity }}</td>
+                                    <td>{{ item.unit_price }} ريال</td>
+                                    <td>{{ item.total_price }} ريال</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- Invoice Totals -->
+                    <div class="row justify-content-end">
+                        <div class="col-md-6">
+                            <table class="table table-borderless">
+                                <tr>
+                                    <td><strong>المجموع الفرعي:</strong></td>
+                                    <td class="text-end">{{ invoice.subtotal }} ريال</td>
+                                </tr>
+                                {% if invoice.tax_amount > 0 %}
+                                <tr>
+                                    <td><strong>الضريبة:</strong></td>
+                                    <td class="text-end">{{ invoice.tax_amount }} ريال</td>
+                                </tr>
+                                {% endif %}
+                                {% if invoice.discount_amount > 0 %}
+                                <tr>
+                                    <td><strong>الخصم:</strong></td>
+                                    <td class="text-end text-success">-{{ invoice.discount_amount }} ريال</td>
+                                </tr>
+                                {% endif %}
+                                <tr class="border-top">
+                                    <td><strong>الإجمالي:</strong></td>
+                                    <td class="text-end h5 text-primary">{{ invoice.total_amount }} ريال</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Invoice Actions -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-cogs me-2"></i>
+                        إجراءات الفاتورة
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <button class="btn btn-outline-primary w-100" onclick="updateStatus()">
+                                <i class="fas fa-edit me-2"></i>
+                                تحديث الحالة
+                            </button>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <button class="btn btn-outline-success w-100" onclick="recordPayment()">
+                                <i class="fas fa-money-bill me-2"></i>
+                                تسجيل دفعة
+                            </button>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <button class="btn btn-outline-info w-100" onclick="sendInvoice()">
+                                <i class="fas fa-envelope me-2"></i>
+                                إرسال للعميل
+                            </button>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <button class="btn btn-outline-warning w-100" onclick="duplicateInvoice()">
+                                <i class="fas fa-copy me-2"></i>
+                                نسخ الفاتورة
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function editInvoice() {
+    // Redirect to edit invoice page
+    window.location.href = "{{ url_for('edit_invoice', invoice_id=invoice.id) }}";
+}
+
+function printInvoice() {
+    // Open print dialog
+    window.open("{{ url_for('print_invoice', invoice_id=invoice.id) }}", '_blank');
+}
+
+function createReturn() {
+    // Redirect to create return page
+    window.location.href = "{{ url_for('create_return', invoice_id=invoice.id) }}";
+}
+
+function updateStatus() {
+    // Show status update modal
+    alert('سيتم تحديث حالة الفاتورة قريباً...');
+}
+
+function recordPayment() {
+    // Show payment modal
+    alert('سيتم تسجيل الدفعة قريباً...');
+}
+
+function sendInvoice() {
+    // Show send invoice modal
+    alert('سيتم إرسال الفاتورة للعميل قريباً...');
+}
+
+function duplicateInvoice() {
+    // Redirect to duplicate invoice page
+    window.location.href = "{{ url_for('duplicate_invoice', invoice_id=invoice.id) }}";
+}
+
+// Initialize tooltips
+document.addEventListener('DOMContentLoaded', function() {
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+});
+</script>
+{% endblock %} 

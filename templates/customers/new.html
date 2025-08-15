@@ -1,0 +1,361 @@
+{% extends "base.html" %}
+
+{% block title %}إضافة عميل جديد - LedgerPro{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Page header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800">
+                <i class="fas fa-user-plus me-2"></i>
+                إضافة عميل جديد
+            </h1>
+            <p class="text-muted">إضافة عميل جديد للنظام</p>
+        </div>
+        <div>
+            <a href="{{ url_for('customers_list') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-right me-2"></i>
+                العودة للقائمة
+            </a>
+        </div>
+    </div>
+
+    <form method="POST">
+        <div class="row">
+            <!-- Customer Details -->
+            <div class="col-md-8">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-info-circle me-2"></i>
+                            معلومات العميل الأساسية
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">الاسم الكامل <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" name="name" required 
+                                           placeholder="أدخل الاسم الكامل للعميل">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">رقم الهوية الوطنية</label>
+                                    <input type="text" class="form-control" name="national_id" 
+                                           placeholder="أدخل رقم الهوية الوطنية">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">رقم الهاتف <span class="text-danger">*</span></label>
+                                    <input type="tel" class="form-control" name="phone" required 
+                                           placeholder="05xxxxxxxx">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">البريد الإلكتروني</label>
+                                    <input type="email" class="form-control" name="email" 
+                                           placeholder="example@email.com">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">العنوان</label>
+                            <textarea class="form-control" name="address" rows="3" 
+                                      placeholder="أدخل العنوان التفصيلي..."></textarea>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">المدينة</label>
+                                    <select class="form-select" name="city">
+                                        <option value="">اختر المدينة</option>
+                                        <option value="riyadh">الرياض</option>
+                                        <option value="jeddah">جدة</option>
+                                        <option value="dammam">الدمام</option>
+                                        <option value="makkah">مكة المكرمة</option>
+                                        <option value="medina">المدينة المنورة</option>
+                                        <option value="taif">الطائف</option>
+                                        <option value="abha">أبها</option>
+                                        <option value="tabuk">تبوك</option>
+                                        <option value="hail">حائل</option>
+                                        <option value="other">أخرى</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">الرمز البريدي</label>
+                                    <input type="text" class="form-control" name="postal_code" 
+                                           placeholder="أدخل الرمز البريدي">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Additional Information -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-plus-circle me-2"></i>
+                            معلومات إضافية
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">تاريخ الميلاد</label>
+                                    <input type="date" class="form-control" name="birth_date">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">الجنس</label>
+                                    <select class="form-select" name="gender">
+                                        <option value="">اختر الجنس</option>
+                                        <option value="male">ذكر</option>
+                                        <option value="female">أنثى</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">المهنة</label>
+                                    <input type="text" class="form-control" name="occupation" 
+                                           placeholder="أدخل المهنة">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">الشركة</label>
+                                    <input type="text" class="form-control" name="company" 
+                                           placeholder="أدخل اسم الشركة">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">ملاحظات</label>
+                            <textarea class="form-control" name="notes" rows="3" 
+                                      placeholder="أضف أي ملاحظات إضافية..."></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-md-4">
+                <!-- Customer Preview -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-eye me-2"></i>
+                            معاينة العميل
+                        </h5>
+                    </div>
+                    <div class="card-body text-center">
+                        <div id="customerAvatar" class="mb-3">
+                            <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center text-white mx-auto" 
+                                 style="width: 100px; height: 100px;">
+                                <span class="h2 fw-bold" id="avatarInitial">?</span>
+                            </div>
+                        </div>
+                        <div id="customerInfo" class="text-start">
+                            <p class="text-muted">أدخل معلومات العميل لرؤية المعاينة</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-bolt me-2"></i>
+                            إجراءات سريعة
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-save me-2"></i>
+                                حفظ العميل
+                            </button>
+                            <button type="button" class="btn btn-outline-primary" id="generateIdBtn">
+                                <i class="fas fa-id-card me-2"></i>
+                                توليد رقم هوية
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary" id="resetBtn">
+                                <i class="fas fa-undo me-2"></i>
+                                إعادة تعيين
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Help -->
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-question-circle me-2"></i>
+                            مساعدة
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled small">
+                            <li class="mb-2">
+                                <i class="fas fa-info-circle text-info me-1"></i>
+                                الحقول المطلوبة مميزة بعلامة <span class="text-danger">*</span>
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-lightbulb text-warning me-1"></i>
+                                رقم الهاتف مطلوب للتواصل
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-exclamation-triangle text-warning me-1"></i>
+                                البريد الإلكتروني اختياري
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    setupEventListeners();
+    setupLivePreview();
+});
+
+function setupEventListeners() {
+    // Generate ID button
+    document.getElementById('generateIdBtn').addEventListener('click', generateNationalId);
+    
+    // Reset button
+    document.getElementById('resetBtn').addEventListener('click', resetForm);
+    
+    // Form inputs for live preview
+    document.querySelectorAll('input[name="name"], input[name="phone"], input[name="email"], input[name="city"]')
+        .forEach(input => {
+            input.addEventListener('input', updateCustomerPreview);
+        });
+}
+
+function setupLivePreview() {
+    // Update preview on page load
+    updateCustomerPreview();
+}
+
+function generateNationalId() {
+    // Generate a random Saudi national ID (10 digits starting with 1 or 2)
+    const firstDigit = Math.random() < 0.5 ? '1' : '2';
+    const remainingDigits = Math.floor(Math.random() * 900000000) + 100000000;
+    const nationalId = firstDigit + remainingDigits.toString();
+    
+    document.querySelector('input[name="national_id"]').value = nationalId;
+}
+
+function updateCustomerPreview() {
+    const name = document.querySelector('input[name="name"]').value;
+    const phone = document.querySelector('input[name="phone"]').value;
+    const email = document.querySelector('input[name="email"]').value;
+    const city = document.querySelector('select[name="city"]').value;
+    
+    // Update avatar initial
+    if (name) {
+        document.getElementById('avatarInitial').textContent = name[0].toUpperCase();
+    } else {
+        document.getElementById('avatarInitial').textContent = '?';
+    }
+    
+    // Update customer info
+    const preview = document.getElementById('customerInfo');
+    
+    if (name || phone || email || city) {
+        let html = '<div class="small">';
+        if (name) html += `<strong>الاسم:</strong> ${name}<br>`;
+        if (phone) html += `<strong>الهاتف:</strong> ${phone}<br>`;
+        if (email) html += `<strong>البريد:</strong> ${email}<br>`;
+        if (city) {
+            const cityNames = {
+                'riyadh': 'الرياض',
+                'jeddah': 'جدة',
+                'dammam': 'الدمام',
+                'makkah': 'مكة المكرمة',
+                'medina': 'المدينة المنورة',
+                'taif': 'الطائف',
+                'abha': 'أبها',
+                'tabuk': 'تبوك',
+                'hail': 'حائل',
+                'other': 'أخرى'
+            };
+            html += `<strong>المدينة:</strong> ${cityNames[city] || city}<br>`;
+        }
+        html += '</div>';
+        preview.innerHTML = html;
+    } else {
+        preview.innerHTML = '<p class="text-muted">أدخل معلومات العميل لرؤية المعاينة</p>';
+    }
+}
+
+function resetForm() {
+    if (confirm('هل أنت متأكد من إعادة تعيين النموذج؟')) {
+        document.querySelector('form').reset();
+        document.getElementById('avatarInitial').textContent = '?';
+        document.getElementById('customerInfo').innerHTML = '<p class="text-muted">أدخل معلومات العميل لرؤية المعاينة</p>';
+    }
+}
+
+// Phone number formatting
+document.querySelector('input[name="phone"]').addEventListener('input', function() {
+    let value = this.value.replace(/\D/g, '');
+    if (value.length > 0 && !value.startsWith('05')) {
+        value = '05' + value;
+    }
+    if (value.length > 10) {
+        value = value.substring(0, 10);
+    }
+    this.value = value;
+});
+
+// Email validation
+document.querySelector('input[name="email"]').addEventListener('blur', function() {
+    const email = this.value;
+    if (email && !isValidEmail(email)) {
+        this.classList.add('is-invalid');
+        if (!this.nextElementSibling || !this.nextElementSibling.classList.contains('invalid-feedback')) {
+            const feedback = document.createElement('div');
+            feedback.className = 'invalid-feedback';
+            feedback.textContent = 'يرجى إدخال بريد إلكتروني صحيح';
+            this.parentNode.appendChild(feedback);
+        }
+    } else {
+        this.classList.remove('is-invalid');
+        const feedback = this.parentNode.querySelector('.invalid-feedback');
+        if (feedback) feedback.remove();
+    }
+});
+
+function isValidEmail(email) {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailRegex.test(email);
+}
+</script>
+{% endblock %} 

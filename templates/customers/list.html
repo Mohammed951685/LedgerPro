@@ -1,0 +1,318 @@
+{% extends "base.html" %}
+
+{% block title %}إدارة العملاء - LedgerPro{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Page header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800">
+                <i class="fas fa-users me-2"></i>
+                إدارة العملاء
+            </h1>
+            <p class="text-muted">إدارة بيانات العملاء وسجلاتهم</p>
+        </div>
+        <div>
+            <a href="{{ url_for('new_customer') }}" class="btn btn-primary">
+                <i class="fas fa-plus me-2"></i>
+                إضافة عميل
+            </a>
+        </div>
+    </div>
+
+    <!-- Filters and Search -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label">البحث</label>
+                    <input type="text" class="form-control" name="search" placeholder="اسم أو رقم الهاتف أو البريد الإلكتروني...">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">حالة العميل</label>
+                    <select class="form-select" name="status">
+                        <option value="">الكل</option>
+                        <option value="active">نشط</option>
+                        <option value="inactive">غير نشط</option>
+                        <option value="vip">VIP</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">ترتيب حسب</label>
+                    <select class="form-select" name="sort">
+                        <option value="name">الاسم</option>
+                        <option value="created_at">تاريخ التسجيل</option>
+                        <option value="total_purchases">إجمالي المشتريات</option>
+                        <option value="loyalty_points">نقاط الولاء</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">&nbsp;</label>
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-search me-2"></i>
+                            بحث
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Customers Table -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="card-title mb-0">
+                <i class="fas fa-list me-2"></i>
+                العملاء
+            </h5>
+        </div>
+        <div class="card-body">
+            {% if customers %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>معلومات العميل</th>
+                                <th>معلومات الاتصال</th>
+                                <th>نقاط الولاء</th>
+                                <th>إجمالي المشتريات</th>
+                                <th>آخر عملية</th>
+                                <th>الحالة</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for customer in customers %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar me-3">
+                                            <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center text-white" 
+                                                 style="width: 50px; height: 50px;">
+                                                <span class="fw-bold">{{ customer.name[0].upper() }}</span>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <strong>{{ customer.name }}</strong>
+                                            <br>
+                                            <small class="text-muted">ID: {{ customer.id }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div>
+                                        {% if customer.phone %}
+                                            <div class="mb-1">
+                                                <i class="fas fa-phone me-2 text-success"></i>
+                                                {{ customer.phone }}
+                                            </div>
+                                        {% endif %}
+                                        {% if customer.email %}
+                                            <div class="mb-1">
+                                                <i class="fas fa-envelope me-2 text-info"></i>
+                                                {{ customer.email }}
+                                            </div>
+                                        {% endif %}
+                                        {% if customer.address %}
+                                            <div>
+                                                <i class="fas fa-map-marker-alt me-2 text-warning"></i>
+                                                <small class="text-muted">{{ customer.address[:50] }}...</small>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="text-center">
+                                        <div class="h5 mb-0 text-primary">{{ customer.loyalty_points }}</div>
+                                        <small class="text-muted">نقطة</small>
+                                        {% if customer.loyalty_points > 100 %}
+                                            <br><span class="badge bg-warning">VIP</span>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                                <td>
+                                    {% set total_purchases = customer.invoices|sum(attribute='total_amount') %}
+                                    <div class="text-center">
+                                        <div class="h6 mb-0 text-success">{{ "{:,.2f}".format(total_purchases) }} ريال</div>
+                                        <small class="text-muted">{{ customer.invoices|length }} فاتورة</small>
+                                    </div>
+                                </td>
+                                <td>
+                                    {% if customer.invoices %}
+                                        {% set last_invoice = customer.invoices|sort(attribute='created_at')|last %}
+                                        <div class="text-center">
+                                            <div class="small">{{ last_invoice.created_at.strftime('%Y-%m-%d') }}</div>
+                                            <small class="text-muted">{{ "{:,.2f}".format(last_invoice.total_amount) }} ريال</small>
+                                        </div>
+                                    {% else %}
+                                        <span class="text-muted">لا توجد عمليات</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if customer.invoices|length > 10 %}
+                                        <span class="badge bg-success">
+                                            <i class="fas fa-star me-1"></i>
+                                            عميل مخلص
+                                        </span>
+                                    {% elif customer.invoices|length > 5 %}
+                                        <span class="badge bg-info">
+                                            <i class="fas fa-user me-1"></i>
+                                            عميل نشط
+                                        </span>
+                                    {% elif customer.invoices|length > 0 %}
+                                        <span class="badge bg-warning">
+                                            <i class="fas fa-clock me-1"></i>
+                                            عميل عادي
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">
+                                            <i class="fas fa-user-plus me-1"></i>
+                                            عميل جديد
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <a href="#" class="btn btn-sm btn-outline-primary" title="عرض">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a href="#" class="btn btn-sm btn-outline-info" title="تعديل">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <a href="#" class="btn btn-sm btn-outline-success" title="فاتورة جديدة">
+                                            <i class="fas fa-plus"></i>
+                                        </a>
+                                        <button type="button" class="btn btn-sm btn-outline-warning" title="إرسال رسالة">
+                                            <i class="fas fa-envelope"></i>
+                                        </button>
+                                        <button type="button" class="btn btn-sm btn-outline-danger" title="حذف">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                <nav aria-label="Page navigation" class="mt-4">
+                    <ul class="pagination justify-content-center">
+                        <li class="page-item disabled">
+                            <a class="page-link" href="#" tabindex="-1">السابق</a>
+                        </li>
+                        <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                        <li class="page-item"><a class="page-link" href="#">2</a></li>
+                        <li class="page-item"><a class="page-link" href="#">3</a></li>
+                        <li class="page-item">
+                            <a class="page-link" href="#">التالي</a>
+                        </li>
+                    </ul>
+                </nav>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-users fa-4x text-muted mb-3"></i>
+                    <h4 class="text-muted">لا توجد عملاء</h4>
+                    <p class="text-muted">ابدأ بإضافة عميل جديد</p>
+                    <a href="{{ url_for('new_customer') }}" class="btn btn-primary">
+                        <i class="fas fa-plus me-2"></i>
+                        إضافة عميل
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Customer Statistics -->
+    <div class="row mt-4">
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-users fa-2x text-primary mb-2"></i>
+                    <h5 class="card-title">{{ customers|length }}</h5>
+                    <p class="card-text text-muted">إجمالي العملاء</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-star fa-2x text-warning mb-2"></i>
+                    <h5 class="card-title">{{ customers|selectattr('loyalty_points', '>', 100)|list|length }}</h5>
+                    <p class="card-text text-muted">عملاء VIP</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-shopping-cart fa-2x text-success mb-2"></i>
+                    <h5 class="card-title">{{ customers|selectattr('invoices', 'length', '>', 0)|list|length }}</h5>
+                    <p class="card-text text-muted">عملاء نشطين</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-user-plus fa-2x text-info mb-2"></i>
+                    <h5 class="card-title">{{ customers|selectattr('invoices', 'length', '==', 0)|list|length }}</h5>
+                    <p class="card-text text-muted">عملاء جدد</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Filter functionality
+    document.querySelector('form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        // Add filter logic here
+        console.log('Filtering customers...');
+    });
+
+    // Customer status indicators
+    function updateCustomerStatus() {
+        const rows = document.querySelectorAll('tbody tr');
+        rows.forEach(row => {
+            const invoicesCount = parseInt(row.querySelector('td:nth-child(4) small').textContent.match(/\d+/)[0]);
+            
+            if (invoicesCount > 10) {
+                row.classList.add('table-success');
+            } else if (invoicesCount > 5) {
+                row.classList.add('table-info');
+            } else if (invoicesCount > 0) {
+                row.classList.add('table-warning');
+            } else {
+                row.classList.add('table-secondary');
+            }
+        });
+    }
+
+    // Initialize customer status
+    document.addEventListener('DOMContentLoaded', function() {
+        updateCustomerStatus();
+    });
+
+    // Quick actions
+    document.querySelectorAll('.btn-outline-success').forEach(btn => {
+        btn.addEventListener('click', function() {
+            // Add logic to create new invoice for customer
+            console.log('Creating new invoice for customer...');
+        });
+    });
+
+    document.querySelectorAll('.btn-outline-warning').forEach(btn => {
+        btn.addEventListener('click', function() {
+            // Add logic to send message to customer
+            console.log('Sending message to customer...');
+        });
+    });
+</script>
+{% endblock %} 

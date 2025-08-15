@@ -1,0 +1,404 @@
+{% extends "base.html" %}
+
+{% block title %}التقارير - LedgerPro{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Page header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800">
+                <i class="fas fa-chart-bar me-2"></i>
+                التقارير والتحليلات
+            </h1>
+            <p class="text-muted">عرض وتحليل البيانات المالية والتجارية</p>
+        </div>
+        <div>
+            <button class="btn btn-outline-primary me-2" onclick="exportReport()">
+                <i class="fas fa-download me-2"></i>
+                تصدير
+            </button>
+            <button class="btn btn-outline-success" onclick="printReport()">
+                <i class="fas fa-print me-2"></i>
+                طباعة
+            </button>
+        </div>
+    </div>
+
+    <!-- Report Filters -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="card-title mb-0">
+                <i class="fas fa-filter me-2"></i>
+                فلاتر التقرير
+            </h5>
+        </div>
+        <div class="card-body">
+            <form class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">من تاريخ</label>
+                    <input type="date" class="form-control" name="start_date" id="startDate">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">إلى تاريخ</label>
+                    <input type="date" class="form-control" name="end_date" id="endDate">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">الفرع</label>
+                    <select class="form-select" name="branch">
+                        <option value="">الكل</option>
+                        <option value="main">الفرع الرئيسي</option>
+                        <option value="branch1">الفرع الأول</option>
+                        <option value="branch2">الفرع الثاني</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">&nbsp;</label>
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-search me-2"></i>
+                            تحديث التقرير
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="stats-card">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <div class="text-white-50 small">إجمالي المبيعات</div>
+                        <div class="text-white h4 mb-0" id="totalSales">0 ريال</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-dollar-sign icon"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stats-card">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <div class="text-white-50 small">إجمالي المشتريات</div>
+                        <div class="text-white h4 mb-0" id="totalPurchases">0 ريال</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-shopping-cart icon"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stats-card">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <div class="text-white-50 small">صافي الربح</div>
+                        <div class="text-white h4 mb-0" id="netProfit">0 ريال</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-chart-line icon"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stats-card">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <div class="text-white-50 small">عدد الفواتير</div>
+                        <div class="text-white h4 mb-0" id="totalInvoices">0</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-receipt icon"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-chart-line me-2"></i>
+                        المبيعات الشهرية
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="salesChart" width="400" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-chart-pie me-2"></i>
+                        توزيع المبيعات
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="salesPieChart" width="200" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detailed Reports -->
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-list me-2"></i>
+                        أفضل المنتجات مبيعاً
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>المنتج</th>
+                                    <th>الكمية المباعة</th>
+                                    <th>إجمالي المبيعات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="topProductsTable">
+                                <tr>
+                                    <td colspan="3" class="text-center text-muted">جاري التحميل...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-users me-2"></i>
+                        أفضل العملاء
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>العميل</th>
+                                    <th>عدد الفواتير</th>
+                                    <th>إجمالي المشتريات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="topCustomersTable">
+                                <tr>
+                                    <td colspan="3" class="text-center text-muted">جاري التحميل...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Additional Reports -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-chart-bar me-2"></i>
+                        تقارير إضافية
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <a href="{{ url_for('sales_report') }}" class="btn btn-outline-primary w-100 h-100 d-flex flex-column align-items-center justify-content-center p-3">
+                                <i class="fas fa-receipt fa-2x mb-2"></i>
+                                <span>تقرير المبيعات</span>
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="#" class="btn btn-outline-success w-100 h-100 d-flex flex-column align-items-center justify-content-center p-3">
+                                <i class="fas fa-boxes fa-2x mb-2"></i>
+                                <span>تقرير المخزون</span>
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="#" class="btn btn-outline-info w-100 h-100 d-flex flex-column align-items-center justify-content-center p-3">
+                                <i class="fas fa-users fa-2x mb-2"></i>
+                                <span>تقرير العملاء</span>
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="#" class="btn btn-outline-warning w-100 h-100 d-flex flex-column align-items-center justify-content-center p-3">
+                                <i class="fas fa-chart-pie fa-2x mb-2"></i>
+                                <span>تقرير الأرباح</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+let salesChart, salesPieChart;
+
+document.addEventListener('DOMContentLoaded', function() {
+    setupDateFilters();
+    initializeCharts();
+    loadReportData();
+});
+
+function setupDateFilters() {
+    // Set default date range (last 30 days)
+    const endDate = new Date();
+    const startDate = new Date();
+    startDate.setDate(startDate.getDate() - 30);
+    
+    document.getElementById('endDate').value = endDate.toISOString().split('T')[0];
+    document.getElementById('startDate').value = startDate.toISOString().split('T')[0];
+}
+
+function initializeCharts() {
+    // Sales Line Chart
+    const salesCtx = document.getElementById('salesChart').getContext('2d');
+    salesChart = new Chart(salesCtx, {
+        type: 'line',
+        data: {
+            labels: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو'],
+            datasets: [{
+                label: 'المبيعات',
+                data: [12, 19, 3, 5, 2, 3],
+                borderColor: 'rgb(75, 192, 192)',
+                tension: 0.1
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'top',
+                }
+            }
+        }
+    });
+
+    // Sales Pie Chart
+    const pieCtx = document.getElementById('salesPieChart').getContext('2d');
+    salesPieChart = new Chart(pieCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['نقدي', 'آجل', 'فيزا'],
+            datasets: [{
+                data: [300, 50, 100],
+                backgroundColor: [
+                    'rgb(255, 99, 132)',
+                    'rgb(54, 162, 235)',
+                    'rgb(255, 205, 86)'
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                }
+            }
+        }
+    });
+}
+
+function loadReportData() {
+    // Simulate loading data
+    setTimeout(() => {
+        updateStats();
+        updateTopProducts();
+        updateTopCustomers();
+    }, 1000);
+}
+
+function updateStats() {
+    document.getElementById('totalSales').textContent = '125,000 ريال';
+    document.getElementById('totalPurchases').textContent = '85,000 ريال';
+    document.getElementById('netProfit').textContent = '40,000 ريال';
+    document.getElementById('totalInvoices').textContent = '156';
+}
+
+function updateTopProducts() {
+    const table = document.getElementById('topProductsTable');
+    table.innerHTML = `
+        <tr>
+            <td>لابتوب HP</td>
+            <td>25</td>
+            <td>15,000 ريال</td>
+        </tr>
+        <tr>
+            <td>هاتف iPhone</td>
+            <td>20</td>
+            <td>12,000 ريال</td>
+        </tr>
+        <tr>
+            <td>سماعات Bluetooth</td>
+            <td>30</td>
+            <td>3,000 ريال</td>
+        </tr>
+    `;
+}
+
+function updateTopCustomers() {
+    const table = document.getElementById('topCustomersTable');
+    table.innerHTML = `
+        <tr>
+            <td>أحمد محمد</td>
+            <td>15</td>
+            <td>25,000 ريال</td>
+        </tr>
+        <tr>
+            <td>فاطمة علي</td>
+            <td>12</td>
+            <td>18,000 ريال</td>
+        </tr>
+        <tr>
+            <td>محمد أحمد</td>
+            <td>10</td>
+            <td>15,000 ريال</td>
+        </tr>
+    `;
+}
+
+function exportReport() {
+    // Add export functionality
+    alert('سيتم تصدير التقرير قريباً...');
+}
+
+function printReport() {
+    // Add print functionality
+    window.print();
+}
+
+// Update charts when filters change
+document.querySelector('form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    // Reload report data based on new filters
+    loadReportData();
+});
+</script>
+{% endblock %} 
